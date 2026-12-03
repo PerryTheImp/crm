@@ -44,7 +44,7 @@
 		},
 		"build": {
 			"dependsOn": ["^build"],
-			"env": ["API_URL", "APP_URL", "NEXT_PUBLIC_API_URL"],
+			"env": ["API_URL", "APP_URL", "NEXT_PUBLIC_API_URL", "DATABASE_URL", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "ALLOWED_SIGN_IN"],
 			"inputs": ["$TURBO_DEFAULT$", ".env*"],
 			"outputs": [
 				".next/**",
