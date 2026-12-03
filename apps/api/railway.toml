@@ -1,0 +1,5 @@
+[build]
+nodeVersion = "24"
+
+[deploy]
+startCommand = "bun run start"
