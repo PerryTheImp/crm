@@ -26,6 +26,10 @@ out/
 build
 dist
 
+# Local runtime data (test artefacts, scratch files dropped by stray docker runs)
+data/
+*.db
+*.sqlite
 
 # Debug
 /.logs/
