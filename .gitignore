@@ -54,3 +54,5 @@ yarn-error.log*
 
 # Agent scratch files
 .scratch/
+.neon
+.env*
