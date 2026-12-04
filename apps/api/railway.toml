@@ -2,4 +2,4 @@
 buildCommand = "cd apps/api && bun run build"
 
 [deploy]
-startCommand = "bun --cwd apps/api run start"
+startCommand = "sh -c 'cd apps/api && bun src/main.ts'"
