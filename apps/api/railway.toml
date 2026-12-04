@@ -2,4 +2,4 @@
 buildCommand = "cd apps/api && bun run build"
 
 [deploy]
-startCommand = "bun /app/apps/api/dist/main.js"
+startCommand = "echo MARKER_API && bun /app/apps/api/dist/main.js"
