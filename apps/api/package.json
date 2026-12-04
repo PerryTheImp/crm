@@ -15,7 +15,7 @@
 		"dev:session": "bun scripts/dev-session.ts",
 		"lint": "biome check .",
 		"postinstall": "node scripts/chmod-trpc-binary.mjs",
-		"start": "bun /app/apps/api/dist/main.js",
+		"start": "cat /app/apps/api/package.json | grep -E '\"(name|start|build)\"'; echo DONE",
 		"start:prod": "bun dist/main.js",
 		"test": "CRM_TELEMETRY_DISABLED=1 bun test --preload ./test/setup.ts",
 		"test:watch": "CRM_TELEMETRY_DISABLED=1 bun test --watch --preload ./test/setup.ts",
