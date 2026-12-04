@@ -16,7 +16,7 @@
 		"lint": "biome check .",
 		"postinstall": "node scripts/chmod-trpc-binary.mjs",
 		"start": "cat /app/apps/api/package.json | grep -E '\"(name|start|build)\"'; echo DONE",
-		"start:prod": "bun dist/main.js",
+		"start:prod": "echo START_PROD_API; cat /app/apps/api/package.json | grep -E 'start'; echo DONE",
 		"test": "CRM_TELEMETRY_DISABLED=1 bun test --preload ./test/setup.ts",
 		"test:watch": "CRM_TELEMETRY_DISABLED=1 bun test --watch --preload ./test/setup.ts",
 		"trpc:generate": "nestjs-trpc generate -e src/app.module.ts -r \"**/*.router.ts\" -o src/generated",
