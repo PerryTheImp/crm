@@ -2,4 +2,4 @@
 buildCommand = "cd apps/agent && bun run build"
 
 [deploy]
-startCommand = "cd apps/agent && bun run start"
+startCommand = "bun --cwd apps/agent run start"
