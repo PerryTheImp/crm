@@ -3,17 +3,12 @@ import { ssoClient } from "@better-auth/sso/client";
 import { genericOAuthClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
-// Use NEXT_PUBLIC_API_URL in the browser so the state cookie is set on the
-// api's origin (where Google OAuth redirects back to). Falling back to
-// window.location.origin would route through Vercel, which puts the cookie
-// on the vercel.app origin and breaks the OAuth state check on callback.
-const baseURL =
-	typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_URL
-		? process.env.NEXT_PUBLIC_API_URL
-		: globalThis.window?.location.origin;
-
+// Same-origin (Vercel) so the state cookie is set on the vercel.app domain,
+// then sent on Google's redirect back to vercel.app/api/auth/callback/google
+// (the api's redirect_uri, since api's API_URL points to Vercel). Vercel's
+// catch-all route proxies the callback to the api, which reads the cookie.
 export const authClient = createAuthClient({
-	baseURL,
+	baseURL: globalThis.window?.location.origin,
 	plugins: [ssoClient(), genericOAuthClient(), apiKeyClient()],
 });
 
