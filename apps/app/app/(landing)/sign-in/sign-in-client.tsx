@@ -28,7 +28,7 @@ export function SignIn({
 	const router = useRouter();
 
 	useEffect(() => {
-		if (session) router.replace("/");
+		if (session) router.replace("/crm");
 	}, [session, router]);
 
 	const configured: MailboxProviderId[] = [];
