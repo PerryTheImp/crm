@@ -46,6 +46,24 @@ const slackCredentials = ():
 	| { clientId: string; clientSecret: string }
 	| undefined => pair("SLACK_CLIENT_ID", "SLACK_CLIENT_SECRET");
 
+const resendCredentials = ():
+	| { apiKey: string; from: string }
+	| undefined => {
+	const apiKey = optional("RESEND_API_KEY");
+	const from = optional("EMAIL_FROM");
+
+	if (!apiKey || !from) {
+		if (apiKey || from) {
+			throw new Error(
+				"RESEND_API_KEY and EMAIL_FROM must be set together.",
+			);
+		}
+		return undefined;
+	}
+
+	return { apiKey, from };
+};
+
 const apiUrl =
 	optional("API_URL") ?? optional("BETTER_AUTH_URL") ?? DEFAULT_API_URL;
 
@@ -62,6 +80,7 @@ export const env = {
 	google: googleCredentials(),
 	microsoft: microsoftCredentials(),
 	slack: slackCredentials(),
+	resend: resendCredentials(),
 	cookieDomain: optional("AUTH_COOKIE_DOMAIN"),
 	trustedOrigins: [...new Set([...appUrls, apiUrl])],
 	isProduction: process.env.NODE_ENV === "production",
@@ -77,6 +96,10 @@ export function isMicrosoftConfigured(): boolean {
 
 export function isSlackConfigured(): boolean {
 	return env.slack !== undefined;
+}
+
+export function isResendConfigured(): boolean {
+	return env.resend !== undefined;
 }
 
 export { apiUrl, appUrl };

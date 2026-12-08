@@ -6,6 +6,7 @@ import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError } from "better-auth/api";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
+import { magicLink } from "better-auth/plugins/magic-link";
 import { organization } from "better-auth/plugins/organization";
 import { API_KEY_EXPIRATION, API_KEY_HEADER, API_KEY_PREFIX } from "./api-keys";
 import { AUTH_COOKIE_PREFIX } from "./cookies";
@@ -78,7 +79,27 @@ export const auth = betterAuth({
 	}),
 
 	emailAndPassword: {
-		enabled: false,
+		enabled: true,
+		requireEmailVerification: false,
+		minPasswordLength: 8,
+		maxPasswordLength: 128,
+		async sendResetPassword({ user, url }) {
+			if (!env.resend) return;
+			await fetch("https://api.resend.com/emails", {
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${env.resend.apiKey}`,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					from: env.resend.from,
+					to: user.email,
+					subject: "Reset your CRM password",
+					text: `Click the link to reset your password: ${url}`,
+					html: `<p>Click <a href="${url}">here</a> to reset your CRM password. The link expires in 1 hour.</p>`,
+				}),
+			});
+		},
 	},
 
 	socialProviders,
@@ -244,6 +265,32 @@ export const auth = betterAuth({
 				minExpiresIn: API_KEY_EXPIRATION.minDays,
 			},
 		}),
+
+		...(env.resend
+			? [
+					magicLink({
+						async sendMagicLink({ email, url }) {
+							const resend = env.resend;
+							if (!resend) return;
+							await fetch("https://api.resend.com/emails", {
+								method: "POST",
+								headers: {
+									Authorization: `Bearer ${resend.apiKey}`,
+									"Content-Type": "application/json",
+								},
+								body: JSON.stringify({
+									from: resend.from,
+									to: email,
+									subject: "Sign in to your CRM",
+									text: `Click the link to sign in: ${url}`,
+									html: `<p>Click <a href="${url}">here</a> to sign in to your CRM. The link expires in 5 minutes.</p>`,
+								}),
+							});
+						},
+						expiresIn: 60 * 5,
+					}),
+				]
+			: []),
 	],
 
 	databaseHooks: {

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AuthHeading, AuthShell } from "@/components/auth-shell";
 import { getSession } from "@/lib/session";
 import { getServerQueryClient, getServerTrpc } from "@/lib/trpc/server";
+import { MagicLinkSignIn } from "./magic-link-sign-in";
 import { SocialSignIn } from "./social-sign-in";
 import { type SsoProvider, SsoSignIn } from "./sso-sign-in";
 
@@ -109,6 +110,21 @@ async function SignIn({
 				title="Welcome back"
 				description="Sign in with your account to continue."
 			/>
+
+			<MagicLinkSignIn />
+
+			{showSso || social.length > 0 ? (
+				<div className="relative my-4">
+					<div className="absolute inset-0 flex items-center">
+						<div className="w-full border-t border-border" />
+					</div>
+					<div className="relative flex justify-center text-xs uppercase">
+						<span className="bg-background px-2 text-muted-foreground">
+							Or
+						</span>
+					</div>
+				</div>
+			) : null}
 
 			{showSso ? <SsoSignIn providers={providers} /> : null}
 			{social.map((provider) => (
