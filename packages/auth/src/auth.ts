@@ -46,8 +46,13 @@ if (env.google) {
 		accessType: "offline",
 	};
 
-	const hostedDomain = primaryWorkspaceDomain();
-	if (hostedDomain) google.hd = hostedDomain;
+	// Note: deliberately NOT setting `google.hd`. The CRM's allowed-address list
+	// (ALLOWED_SIGN_IN) is enforced server-side in the user.create.before hook
+	// via isWorkspaceEmail(). Forcing `hd` here would lock OAuth to a single
+	// Google Workspace domain and reject personal accounts (e.g. blendlsm@gmail.com)
+	// that the workspace owner has explicitly allow-listed. If we ever want
+	// Google-side hosted-domain enforcement, do it via a dedicated env flag
+	// rather than auto-deriving from ALLOWED_SIGN_IN.
 
 	socialProviders.google = google;
 }
