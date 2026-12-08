@@ -65,7 +65,18 @@ async function handler(request: Request): Promise<Response> {
 	if (setCookies.length > 0) {
 		responseHeaders.delete("set-cookie");
 		for (const cookie of setCookies) {
-			responseHeaders.append("set-cookie", cookie);
+			// Rewrite cookies so they bind to vercel.app (the browser-facing origin),
+			// not the api's railway.app origin. Without this, the session cookie is
+			// set on the api domain and never sent back to the vercel.app app.
+			let rewritten = cookie
+				.replace(/;\s*[Dd]omain=[^;]*/g, "")
+				.replace(/;\s*[Ss]ame[Ss]ite=[^;]*/g, "; SameSite=Lax")
+				.replace(/;\s*[Hh]ttp[Oo]nly/g, "; HttpOnly");
+			// Force Secure on https responses (cookies on vercel.app are always https).
+			if (request.url.startsWith("https://") && !/[;\s][Ss]ecure(=|;|$)/.test(rewritten)) {
+				rewritten += "; Secure";
+			}
+			responseHeaders.append("set-cookie", rewritten);
 		}
 	}
 
