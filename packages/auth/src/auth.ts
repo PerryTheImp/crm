@@ -44,6 +44,13 @@ if (env.google) {
 		scope: [...SYNC_SCOPES],
 
 		accessType: "offline",
+		// Force fresh consent on every connect so Google always returns a
+		// refresh_token. Without this, subsequent authorizations (after the
+		// first successful one) are treated as incremental consent by Google,
+		// and `access_type=offline` alone is not enough to force a new refresh
+		// token. The cost is a click-through on every reconnect, which is
+		// acceptable for an infrequently-reconnected mailbox integration.
+		prompt: "consent",
 	};
 
 	// Note: deliberately NOT setting `google.hd`. The CRM's allowed-address list
