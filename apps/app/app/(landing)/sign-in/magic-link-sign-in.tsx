@@ -22,7 +22,8 @@ export function MagicLinkSignIn() {
 		try {
 			const { error: signInError } = await signIn.magicLink({
 				email,
-				callbackURL: `${window.location.origin}/`,
+				callbackURL: `${window.location.origin}/onboarding`,
+				errorCallbackURL: `${window.location.origin}/sign-in`,
 			});
 			if (signInError) {
 				setError(signInError.message ?? "Could not send the magic link.");
