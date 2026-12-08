@@ -68,13 +68,17 @@ async function handler(request: Request): Promise<Response> {
 			// Rewrite cookies so they bind to vercel.app (the browser-facing origin),
 			// not the api's railway.app origin. Without this, the session cookie is
 			// set on the api domain and never sent back to the vercel.app app.
+			// Force SameSite=None so cross-origin cookies (vercel.app <-> railway.app)
+			// survive in Brave/Chrome. Secure is required when SameSite=None.
 			let rewritten = cookie
 				.replace(/;\s*[Dd]omain=[^;]*/g, "")
-				.replace(/;\s*[Ss]ame[Ss]ite=[^;]*/g, "; SameSite=Lax")
-				.replace(/;\s*[Hh]ttp[Oo]nly/g, "; HttpOnly");
-			// Force Secure on https responses (cookies on vercel.app are always https).
-			if (request.url.startsWith("https://") && !/[;\s][Ss]ecure(=|;|$)/.test(rewritten)) {
+				.replace(/;\s*[Ss]ame[Ss]ite=[^;]*/g, "")
+				.replace(/;\s*[Ss]ecure(=|;|$)/g, "; Secure");
+			if (!/[;\s][Ss]ecure(=|;|$)/.test(rewritten)) {
 				rewritten += "; Secure";
+			}
+			if (!/[;\s][Ss]ame[Ss]ite=/.test(rewritten)) {
+				rewritten += "; SameSite=None";
 			}
 			responseHeaders.append("set-cookie", rewritten);
 		}
