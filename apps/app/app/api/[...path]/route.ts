@@ -64,23 +64,15 @@ async function handler(request: Request): Promise<Response> {
 	const setCookies = upstream.headers.getSetCookie?.() ?? [];
 	if (setCookies.length > 0) {
 		responseHeaders.delete("set-cookie");
+		// Pass cookies through unchanged. The api now emits Domain=.cellfree.io
+		// with SameSite=None; Secure, which is correct for both api.cellfree.io
+		// and app.cellfree.io origins. Rewriting here (the old behaviour) used
+		// to be required when the api lived on *.up.railway.app, but now it
+		// strips Domain= and causes OAuth state cookies — which are read on
+		// api.cellfree.io after Google's redirect, not on the vercel proxy —
+		// to be silently lost.
 		for (const cookie of setCookies) {
-			// Rewrite cookies so they bind to vercel.app (the browser-facing origin),
-			// not the api's railway.app origin. Without this, the session cookie is
-			// set on the api domain and never sent back to the vercel.app app.
-			// Force SameSite=None so cross-origin cookies (vercel.app <-> railway.app)
-			// survive in Brave/Chrome. Secure is required when SameSite=None.
-			let rewritten = cookie
-				.replace(/;\s*[Dd]omain=[^;]*/g, "")
-				.replace(/;\s*[Ss]ame[Ss]ite=[^;]*/g, "")
-				.replace(/;\s*[Ss]ecure(=|;|$)/g, "; Secure");
-			if (!/[;\s][Ss]ecure(=|;|$)/.test(rewritten)) {
-				rewritten += "; Secure";
-			}
-			if (!/[;\s][Ss]ame[Ss]ite=/.test(rewritten)) {
-				rewritten += "; SameSite=None";
-			}
-			responseHeaders.append("set-cookie", rewritten);
+			responseHeaders.append("set-cookie", cookie);
 		}
 	}
 
